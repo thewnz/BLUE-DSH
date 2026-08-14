@@ -14,7 +14,13 @@ pnpm run dev:desktop
 
 Closing the window hides it. Use the tray menu to restore the window or quit the application. Explicit quit waits for the Host process to stop and escalates termination after the bounded Host grace period.
 
-The desktop app accepts only the readiness URL emitted by `dsh web` for `127.0.0.1` or `localhost`. Navigation stays on that origin; HTTP and HTTPS links open in the system browser.
+The desktop removes credential-named and runtime-injection variables before it starts the Host. Provider credentials belong in the Harness credential store, not the inherited Electron environment. Host diagnostics redact common API-key, bearer-token, password, and secret forms before they reach stderr or startup errors. Windows shutdown uses `taskkill /T /F` so helper processes cannot outlive the desktop-owned Host tree.
+
+The tray reports starting, connected, recovering, and stopping states. It provides trusted actions to restore the window, open the application-owned diagnostics directory, restart the Agent, or exit. Diagnostics retain a bounded active file and one rotated backup. An unexpected Host exit relaunches the complete application up to three times; repeated failure pauses recovery and offers an explicit restart-or-exit dialog. Startup failure uses the same explicit recovery choice.
+
+The application window opens before the Host is ready and shows a script-free startup surface with a restrictive Content Security Policy. It reports the loopback, permission, and bundled-runtime guarantees, follows the system light or dark theme, and disables progress motion when Windows requests reduced motion. The window switches to the Harness UI only after the supervised readiness URL passes validation.
+
+The desktop app accepts only the readiness URL emitted by `dsh web` for `127.0.0.1`. Navigation stays on that exact origin. Credential-free HTTPS links open in the system browser; HTTP, credential-bearing, local-file, custom-protocol, cross-origin loopback, and embedded-webview requests are denied.
 
 Native chrome follows the host platform. macOS uses a frameless inset title bar, traffic lights, and sidebar vibrancy; its collapsed sidebar is 90px wide, with centered controls whose top edge aligns with the expanded logo row below the traffic lights. Windows retains its system frame, shadow, resize and Snap behavior, and Windows 11 rounded corners while a hidden title bar places the native caption buttons in the Session header's first row; the Windows sidebar has no traffic-light inset. The empty part of that row remains draggable, its controls remain clickable, and a resident drag band covers the same row when no Session header is visible. Windows acrylic and macOS vibrancy reach only the sidebar, while conversation and details stay opaque. Linux keeps a frameless window and an opaque sidebar fallback.
 
@@ -27,6 +33,18 @@ pnpm run package:desktop
 ```
 
 Packaged applications run the staged `@deepseek-ai/dsh` CLI in a separate process through Electron's Node mode. The application therefore retains the supervised-Host lifecycle without shipping a second Node executable. An `afterPack` check rejects the package before signing when the staged CLI entry or Web frontend entry is absent. Both macOS and Windows use the exact tracked `apps/desktop/build/icon.png` source; the repository does not preprocess or commit platform-specific icon variants.
+
+### Windows installer
+
+Windows x64 builds produce a per-user NSIS installer. The installer does not require a preinstalled Node.js, requests no administrator privileges by default, offers an installation-directory choice, and creates Start menu and desktop shortcuts:
+
+```powershell
+pnpm run dist:win:desktop
+```
+
+The artifact is written under `apps/desktop/dist/` as `DSH-Safe-Desktop-<version>-x64.exe`. Uninstall keeps the user's Harness configuration and credentials so an upgrade or reinstall does not silently destroy local state. Delete that state separately only when the user explicitly requests it.
+
+The community build is not an official DeepSeek product. An unsigned local build can trigger Microsoft Defender SmartScreen; public releases need an Authenticode certificate and must publish checksums. Signing is a distribution identity control, not a reason to disable SmartScreen or lower Windows security settings.
 
 ### Signed macOS DMG
 
@@ -70,7 +88,7 @@ rmdir "$MOUNT_POINT"
 
 The first desktop assembly uses a loopback HTTP Host. The renderer and Host protocol remain unchanged so the application can replace the transport with the IPC carrier reserved by the GUI architecture without changing product features.
 
-The signed installer path currently targets macOS. Windows and Linux packaging creates unpacked applications; their installer formats and distribution signing remain release work.
+The Windows installer is unsigned unless the release environment supplies an Authenticode identity. Linux packaging still creates an unpacked application.
 
 ## Model Experience
 

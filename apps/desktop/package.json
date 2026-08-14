@@ -1,16 +1,18 @@
 {
   "name": "@deepseek-ai/dsh-desktop",
-  "description": "DeepSeek Harness desktop application with tray-owned Host lifecycle",
-  "version": "0.1.0-rc.5",
+  "description": "Unofficial security-focused Windows desktop distribution for DeepSeek Harness",
+  "version": "0.1.0-safe.1",
   "private": true,
   "type": "module",
   "main": "lib/main.js",
+  "author": "DSH Safe Desktop contributors",
   "scripts": {
     "build": "tsc -p tsconfig.json && tsdown",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tests/tsconfig.json",
     "dev": "pnpm --workspace-root run build && electron .",
     "package": "pnpm --workspace-root run build && node --import tsx scripts/stage-runtime.ts && electron-builder --dir",
     "dist": "pnpm --workspace-root run build && node --import tsx scripts/stage-runtime.ts && electron-builder",
+    "dist:win": "pnpm --workspace-root run build && node --import tsx scripts/stage-runtime.ts && electron-builder --win nsis --x64",
     "dist:mac": "node --import tsx scripts/release-mac.ts"
   },
   "license": "MIT",
@@ -23,11 +25,14 @@
     "vitest": "^4.1.8"
   },
   "build": {
-    "appId": "ai.deepseek.harness.desktop",
-    "productName": "DeepSeek Harness",
+    "appId": "community.dsh.safe.desktop",
+    "productName": "DSH Safe Desktop",
+    "artifactName": "DSH-Safe-Desktop-${version}-${arch}.${ext}",
+    "copyright": "Copyright © 2026 DSH Safe Desktop contributors and upstream authors",
     "electronDist": "node_modules/electron/dist",
     "afterPack": "./scripts/verify-packaged-runtime.ts",
     "asar": true,
+    "compression": "normal",
     "files": [
       "lib/**",
       "package.json"
@@ -57,9 +62,28 @@
     },
     "win": {
       "icon": "build/icon.png",
+      "requestedExecutionLevel": "asInvoker",
       "target": [
-        "dir"
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
       ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "DSH Safe Desktop",
+      "uninstallDisplayName": "DSH Safe Desktop",
+      "runAfterFinish": true,
+      "useZip": true,
+      "deleteAppDataOnUninstall": false
     },
     "linux": {
       "category": "Development",

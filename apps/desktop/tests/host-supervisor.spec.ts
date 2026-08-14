@@ -1,8 +1,9 @@
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   createHostSupervisor,
   createReadinessParser,
+  terminateHostProcessTree,
   type HostChild,
 } from '../src/host-supervisor.ts'
 
@@ -81,12 +82,13 @@ describe('desktop Host readiness', () => {
   it('accepts a complete unterminated readiness line when the stream ends', () => {
     const parser = createReadinessParser()
 
-    expect(parser.push('diagnostic\ndsh web: http://localhost:51234')).toBeUndefined()
-    expect(parser.finalize()).toBe('http://localhost:51234')
+    expect(parser.push('diagnostic\ndsh web: http://127.0.0.1:51234')).toBeUndefined()
+    expect(parser.finalize()).toBe('http://127.0.0.1:51234')
   })
 
   it.each([
     'dsh web: https://127.0.0.1:4173',
+    'dsh web: http://localhost:4173',
     'dsh web: http://0.0.0.0:4173',
     'dsh web: http://127.0.0.1:0',
     'dsh web: http://127.0.0.1:65536',
@@ -280,6 +282,30 @@ describe('desktop Host supervisor', () => {
 })
 
 describe('desktop Host process', () => {
+  it('terminates the complete Windows process tree with taskkill', () => {
+    const killDirect = vi.fn()
+    vi.mocked(spawnSync).mockReturnValue({ status: 0 } as never)
+
+    terminateHostProcessTree(4321, 'SIGTERM', 'win32', killDirect)
+
+    expect(spawnSync).toHaveBeenCalledWith(
+      'taskkill',
+      ['/PID', '4321', '/T', '/F'],
+      { stdio: 'ignore', windowsHide: true },
+    )
+    expect(killDirect).not.toHaveBeenCalled()
+  })
+
+  it('signals the direct child outside Windows', () => {
+    const killDirect = vi.fn()
+    vi.mocked(spawnSync).mockClear()
+
+    terminateHostProcessTree(4321, 'SIGKILL', 'linux', killDirect)
+
+    expect(killDirect).toHaveBeenCalledWith('SIGKILL')
+    expect(spawnSync).not.toHaveBeenCalled()
+  })
+
   it('opts the packaged Electron executable into its Node runtime', async () => {
     const spawned = {
       stdout: { on: vi.fn(), off: vi.fn() },

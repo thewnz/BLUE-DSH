@@ -1,7 +1,8 @@
 /** Supervise the loopback Web Host used by the first desktop application. */
 
-import { spawn, type ChildProcessByStdio } from 'node:child_process'
+import { spawn, spawnSync, type ChildProcessByStdio } from 'node:child_process'
 import type { Readable } from 'node:stream'
+import { redactDiagnosticText } from './security.ts'
 
 const READINESS_PREFIX = 'dsh web: '
 const DEFAULT_READINESS_TIMEOUT_MS = 90_000
@@ -37,7 +38,7 @@ function parseReadinessLine(line: string): string | undefined {
   }
   const port = Number(url.port)
   if (url.protocol !== 'http:'
-    || (url.hostname !== '127.0.0.1' && url.hostname !== 'localhost')
+    || url.hostname !== '127.0.0.1'
     || url.pathname !== '/'
     || url.search !== ''
     || url.hash !== ''
@@ -153,8 +154,9 @@ export function createHostSupervisor(options: HostSupervisorOptions): HostSuperv
   let output = ''
 
   const appendOutput = (chunk: string): void => {
-    output = `${output}${chunk}`.slice(-MAX_STARTUP_OUTPUT_CHARS)
-    options.log?.(chunk)
+    const redacted = redactDiagnosticText(chunk)
+    output = `${output}${redacted}`.slice(-MAX_STARTUP_OUTPUT_CHARS)
+    options.log?.(redacted)
   }
 
   const start = (): Promise<string> => {
@@ -289,6 +291,35 @@ export function spawnDshWeb(options: SpawnDshWebOptions): HostChild {
   return nodeChildAdapter(process)
 }
 
+/**
+ * Terminate a Host and its descendants on Windows, or signal the direct child elsewhere.
+ * @param pid - Root Host process id when spawn succeeded.
+ * @param signal - Supervisor escalation signal.
+ * @param platform - Host operating system.
+ * @param killDirect - Direct-child signal fallback.
+ */
+export function terminateHostProcessTree(
+  pid: number | undefined,
+  signal: 'SIGTERM' | 'SIGKILL',
+  platform: NodeJS.Platform,
+  killDirect: (signal: 'SIGTERM' | 'SIGKILL') => void,
+): void {
+  if (platform === 'win32' && pid !== undefined && pid > 0) {
+    // Windows has no POSIX signal escalation. taskkill owns the whole tree on
+    // both attempts; its result races normal process exit and is contained.
+    spawnSync('taskkill', ['/PID', String(pid), '/T', '/F'], {
+      stdio: 'ignore',
+      windowsHide: true,
+    })
+    return
+  }
+  try {
+    killDirect(signal)
+  } catch {
+    // The direct child already exited; teardown remains idempotent.
+  }
+}
+
 /** Adapt Node's event overloads to the supervisor's explicit ownership API. */
 function nodeChildAdapter(child: ChildProcessByStdio<null, Readable, Readable>): HostChild {
   return {
@@ -304,7 +335,7 @@ function nodeChildAdapter(child: ChildProcessByStdio<null, Readable, Readable>):
       return () => { child.off('error', listener) }
     },
     kill(signal) {
-      child.kill(signal)
+      terminateHostProcessTree(child.pid, signal, process.platform, requested => child.kill(requested))
     },
   }
 }

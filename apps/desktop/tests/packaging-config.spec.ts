@@ -18,7 +18,24 @@ interface DesktopPackage {
       readonly icon: string
       readonly notarize: boolean
     }
-    readonly win: { readonly icon: string }
+    readonly win: {
+      readonly icon: string
+      readonly requestedExecutionLevel: string
+      readonly target: readonly {
+        readonly target: string
+        readonly arch: readonly string[]
+      }[]
+    }
+    readonly nsis: {
+      readonly allowToChangeInstallationDirectory: boolean
+      readonly createDesktopShortcut: string
+      readonly createStartMenuShortcut: boolean
+      readonly deleteAppDataOnUninstall: boolean
+      readonly oneClick: boolean
+      readonly perMachine: boolean
+      readonly shortcutName: string
+      readonly useZip: boolean
+    }
   }
 }
 
@@ -30,6 +47,7 @@ const desktopRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const repositoryRoot = resolve(desktopRoot, '../..')
 const workspaceConfiguration = readFileSync(resolve(repositoryRoot, 'pnpm-workspace.yaml'), 'utf8')
 const builderPatch = readFileSync(resolve(repositoryRoot, 'patches/app-builder-lib@26.15.3.patch'), 'utf8')
+const stageRuntime = readFileSync(resolve(desktopRoot, 'scripts/stage-runtime.ts'), 'utf8')
 const desktopPackage = JSON.parse(
   readFileSync(resolve(desktopRoot, 'package.json'), 'utf8'),
 ) as DesktopPackage
@@ -49,6 +67,7 @@ describe('desktop packaging configuration', () => {
       { from: 'runtime-host/node_modules', to: 'host/node_modules' },
     ]))
     expect(desktopPackage.build.afterPack).toBe('./scripts/verify-packaged-runtime.ts')
+    expect(stageRuntime).toContain("'--config.allow-unused-patches=true'")
   })
 
   it('unlocks the temporary signing Keychain with its own password', () => {
@@ -85,10 +104,30 @@ describe('desktop packaging configuration', () => {
     expect(desktopPackage.build.mac.notarize).toBe(true)
   })
 
-  it('exposes generic and macOS release commands at the repository root', () => {
+  it('builds a per-user Windows x64 NSIS installer with normal shortcuts', () => {
+    expect(desktopPackage.scripts['dist:win']).toContain('electron-builder --win nsis --x64')
+    expect(desktopPackage.build.win).toMatchObject({
+      requestedExecutionLevel: 'asInvoker',
+      target: [{ target: 'nsis', arch: ['x64'] }],
+    })
+    expect(desktopPackage.build.nsis).toMatchObject({
+      oneClick: false,
+      perMachine: false,
+      allowToChangeInstallationDirectory: true,
+      createDesktopShortcut: 'always',
+      createStartMenuShortcut: true,
+      shortcutName: 'DSH Safe Desktop',
+      useZip: true,
+      deleteAppDataOnUninstall: false,
+    })
+  })
+
+  it('exposes generic and platform release commands at the repository root', () => {
     expect(rootPackage.scripts['dist:desktop'])
       .toBe('pnpm --filter @deepseek-ai/dsh-desktop run dist')
     expect(rootPackage.scripts['dist:mac:desktop'])
       .toBe('pnpm --filter @deepseek-ai/dsh-desktop run dist:mac')
+    expect(rootPackage.scripts['dist:win:desktop'])
+      .toBe('pnpm --filter @deepseek-ai/dsh-desktop run dist:win')
   })
 })
