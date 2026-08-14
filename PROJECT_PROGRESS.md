@@ -51,7 +51,7 @@ Read `AGENTS.md`, `docs/defensive-patterns.md`, `.agents/notes/README.md`, and t
 
 - `gh` is not installed. The user selected the public repository name `BLUE-DSH`; publication still needs an authenticated GitHub CLI session and the account owner login.
 - A public Windows build will be unsigned until the user supplies an Authenticode certificate; document the SmartScreen consequence without weakening the installer.
-- The command sandbox still cannot open Chromium (`Crashpad not connected` before main-process logging), but a user-authorized Computer Use run proved the normal Windows desktop application starts, connects to its bundled Host, renders the full Harness GUI without an external browser, hides to the tray on window close, and leaves no process after test cleanup.
+- The command sandbox still cannot open Chromium (`Crashpad not connected` before main-process logging), but a user-authorized Computer Use run proved the final renamed unpacked build starts as `DeepSeek Harness`, connects to its bundled Host, renders and interacts with the full Harness GUI without an external browser, hides to the tray on window close, and leaves no process after test cleanup.
 - The corpus-wide translation check reports a pre-existing root `README.md`/`README.i18n.yaml` mismatch. Both changed bilingual pairs pass their targeted checks.
 
 ## Latest verification
@@ -63,6 +63,7 @@ Read `AGENTS.md`, `docs/defensive-patterns.md`, `.agents/notes/README.md`, and t
 - Startup-surface verification: its focused test and both desktop TypeScript programs pass; the window appears before Host initialization and switches only after readiness validation.
 - Final desktop verification: 71 tests across 11 files pass; targeted oxlint, both desktop TypeScript programs, `git diff --check`, Agent Note format/classification, changed bilingual pairs, and all Markdown links pass.
 - Branding and complete-Web verification: 75 tests across 12 files pass. The application, tray, shortcuts, uninstall entry, executable, and installer are named `DeepSeek Harness`; packaging compares all 89 runtime-relevant Web production files byte-for-byte during staging and AfterPack. Debug-only source maps remain excluded.
+- Final GUI smoke verification: the `dist-deepseek-harness-final` executable opened a unique `DeepSeek Harness` window, rendered existing workspaces and sessions, opened the complete settings surface, hid to the tray on close, retained five expected Electron processes, and cleaned all five after the verified main process stopped.
 - Windows artifact: `DeepSeek-Harness-0.1.0-safe.1-x64.exe`, 157,842,794 bytes, SHA-256 `F3F6817BAC1C2DABF37CEC69787D9282D62298136FE309D20A2DABC73B651A77`, intentionally unsigned.
 - Packaged runtime verification found the CLI and Web frontend in `win-unpacked`. A complete silent-install run produced the application, `app.asar`, Host CLI, Web frontend, and uninstaller (31,992 files; 618,422,885 bytes installed). The final build changes only installer compression and the last lint-safe desktop bundle.
 - Dependency resolution completed, but the repository postinstall hook hit a host `uv_os_get_passwd` `ENOMEM` failure after packages were installed. Direct local test binaries work; treat this as a host/tooling issue unless it reproduces in product build steps.
