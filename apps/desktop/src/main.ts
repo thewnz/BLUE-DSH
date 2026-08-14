@@ -23,7 +23,7 @@ import { redactDiagnosticText, sanitizeHostEnvironment } from './security.ts'
 import { startupPageDataUrl } from './startup-page.ts'
 import { createDesktopLifecycle, type DesktopLifecycle } from './window-lifecycle.ts'
 
-const APP_NAME = 'DSH Safe Desktop'
+const APP_NAME = 'DeepSeek Harness'
 const WINDOW_WIDTH = 1440
 const WINDOW_HEIGHT = 920
 const MAX_AUTOMATIC_RECOVERY_ATTEMPTS = 3

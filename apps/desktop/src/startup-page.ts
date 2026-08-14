@@ -6,7 +6,7 @@ const STARTUP_HTML = `<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
-  <title>DSH Safe Desktop</title>
+  <title>DeepSeek Harness</title>
   <style>
     :root { color-scheme: light dark; --bg: #f3f3f3; --panel: #ffffff; --text: #1a1a1a; --muted: #616161; --line: #e1dfdd; --accent: #0f6cbd; }
     * { box-sizing: border-box; }
@@ -29,7 +29,7 @@ const STARTUP_HTML = `<!doctype html>
 </head>
 <body>
   <main role="status" aria-live="polite">
-    <div class="brand"><span class="mark" aria-hidden="true">D</span> DSH Safe Desktop</div>
+    <div class="brand"><span class="mark" aria-hidden="true">D</span> DeepSeek Harness</div>
     <h1>Starting the local Agent</h1>
     <p>The bundled runtime is preparing your workspace. This usually takes a few seconds.</p>
     <div class="progress" aria-hidden="true"></div>

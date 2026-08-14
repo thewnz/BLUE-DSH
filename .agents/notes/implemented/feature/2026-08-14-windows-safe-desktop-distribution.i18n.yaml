@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/feature/2026-08-14-windows-safe-desktop-distribution.md
-2026-08-14-windows-safe-desktop-distribution.md: 73814012fb52fd6e8fc381609d93819f8b500317
-2026-08-14-windows-safe-desktop-distribution.zh.md: c525fffc24dd693098d0723db918ce95b5a2a15e
+2026-08-14-windows-safe-desktop-distribution.md: 9dde27af0c71b2692de5dd3ce61af3e5b2f15f6c
+2026-08-14-windows-safe-desktop-distribution.zh.md: 201c9b07a3bc7d97e8f18131ce8ff563faf3f91c

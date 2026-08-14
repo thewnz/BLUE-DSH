@@ -42,7 +42,7 @@ Windows x64 构建会生成按用户安装的 NSIS 安装包。安装包不要�
 pnpm run dist:win:desktop
 ```
 
-产物位于 `apps/desktop/dist/`，文件名为 `DSH-Safe-Desktop-<version>-x64.exe`。卸载时保留用户的 Harness 配置与凭据，避免升级或重装静默销毁本地状态；只有用户明确要求时才单独删除这些数据。
+产物位于 `apps/desktop/dist/`，文件名为 `DeepSeek-Harness-<version>-x64.exe`。应用、快捷方式、托盘和安装器的可见名称保持为 `DeepSeek Harness`；发行元数据明确说明这是非官方社区桌面发行版。卸载时保留用户的 Harness 配置与凭据，避免升级或重装静默销毁本地状态；只有用户明确要求时才单独删除这些数据。
 
 本社区构建不是 DeepSeek 官方产品。未签名的本地构建可能触发 Microsoft Defender SmartScreen；公开发布需要 Authenticode 证书并提供校验和。签名用于确认发行身份，不能以此为由关闭 SmartScreen 或降低 Windows 安全设置。
 

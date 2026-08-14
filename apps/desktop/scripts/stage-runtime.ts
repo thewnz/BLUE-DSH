@@ -5,6 +5,7 @@ import { existsSync } from 'node:fs'
 import { cp, lstat, mkdir, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve, sep } from 'node:path'
 import { packageManagerCommand } from './package-manager-command.ts'
+import { verifyWebRuntime } from './web-runtime-integrity.ts'
 
 const desktopRoot = resolve(import.meta.dirname, '..')
 const repositoryRoot = resolve(desktopRoot, '../..')
@@ -13,6 +14,8 @@ const deployRoot = resolve(desktopRoot, 'runtime')
 const deployPackage = '@deepseek-ai/dsh-desktop-runtime'
 const entry = join(staging, 'node_modules/@deepseek-ai/dsh/lib/bin.js')
 const frontend = join(staging, 'node_modules/@deepseek-ai/dsh-web-frontend/dist/index.html')
+const frontendSource = join(repositoryRoot, 'apps/web/dist')
+const frontendRuntime = join(staging, 'node_modules/@deepseek-ai/dsh-web-frontend/dist')
 const workspaceState = join(repositoryRoot, 'node_modules/.pnpm-workspace-state-v1.json')
 
 interface Manifest {
@@ -109,7 +112,8 @@ async function main(): Promise<void> {
   await materializeLinks()
   if (!existsSync(entry)) throw new Error(`desktop Host entry missing after staging: ${entry}`)
   if (!existsSync(frontend)) throw new Error(`desktop Web frontend missing after staging: ${frontend}`)
-  console.log(`desktop runtime staged at ${staging}`)
+  const webFileCount = await verifyWebRuntime(frontendSource, frontendRuntime)
+  console.log(`desktop runtime staged at ${staging}; verified ${webFileCount} Web production files`)
 }
 
 await main()

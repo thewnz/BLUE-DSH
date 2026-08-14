@@ -10,7 +10,7 @@ The Harness Web profile is a complete Agent GUI, but its command-line entry requ
 
 ## Decision
 
-`apps/desktop` ships as the unofficial `DSH Safe Desktop` Windows x64 application. Electron owns a separately spawned, bundled Harness Host and displays the existing Web GUI in a sandboxed application window. The window appears immediately with a script-free local startup surface and switches to the Agent GUI only after the Host emits a validated `http://127.0.0.1:<port>` readiness origin.
+`apps/desktop` ships as an unofficial community Windows x64 distribution whose visible product name remains `DeepSeek Harness`. Electron owns a separately spawned, bundled Harness Host and displays the existing Web GUI in a sandboxed application window. The window appears immediately with a script-free local startup surface and switches to the Agent GUI only after the Host emits a validated `http://127.0.0.1:<port>` readiness origin.
 
 The renderer has context isolation, sandboxing, Node integration disabled, permission denial, WebView denial, and exact-origin navigation. Only credential-free HTTPS links leave the application through the system browser. The Host environment excludes credential-named and runtime-injection variables, diagnostics redact common credential forms, and Windows shutdown terminates the complete Host tree with `taskkill /T /F`.
 
@@ -30,7 +30,7 @@ Electron Builder produces a per-user NSIS x64 installer with the runtime, Start 
 
 ## Verification
 
-Desktop tests cover readiness parsing, process supervision, process-tree shutdown, environment filtering, diagnostic redaction and rotation, navigation decisions, recovery budgets, startup HTML, window lifecycle, packaging configuration, staged runtime presence, and release preflight. The Windows build also verifies the staged CLI and Web frontend before generating the NSIS artifact.
+Desktop tests cover readiness parsing, process supervision, process-tree shutdown, environment filtering, diagnostic redaction and rotation, navigation decisions, recovery budgets, startup HTML, window lifecycle, packaging configuration, staged runtime presence, and release preflight. The Windows build also compares every runtime-relevant Web production file byte-for-byte during staging and AfterPack before generating the NSIS artifact; only debug source maps are excluded.
 
 ## Consequences
 

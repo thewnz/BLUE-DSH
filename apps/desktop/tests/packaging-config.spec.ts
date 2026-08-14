@@ -5,8 +5,11 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 interface DesktopPackage {
+  readonly description: string
   readonly scripts: Readonly<Record<string, string>>
   readonly build: {
+    readonly appId: string
+    readonly artifactName: string
     readonly afterPack: string
     readonly electronDist: string
     readonly extraResources: readonly {
@@ -34,8 +37,10 @@ interface DesktopPackage {
       readonly oneClick: boolean
       readonly perMachine: boolean
       readonly shortcutName: string
+      readonly uninstallDisplayName: string
       readonly useZip: boolean
     }
+    readonly productName: string
   }
 }
 
@@ -56,6 +61,19 @@ const rootPackage = JSON.parse(
 ) as RootPackage
 
 describe('desktop packaging configuration', () => {
+  it('keeps the visible product identity as DeepSeek Harness while disclosing community status', () => {
+    expect(desktopPackage.description).toContain('Unofficial community')
+    expect(desktopPackage.build).toMatchObject({
+      appId: 'community.deepseek.harness.desktop',
+      productName: 'DeepSeek Harness',
+      artifactName: 'DeepSeek-Harness-${version}-${arch}.${ext}',
+    })
+    expect(desktopPackage.build.nsis).toMatchObject({
+      shortcutName: 'DeepSeek Harness',
+      uninstallDisplayName: 'DeepSeek Harness',
+    })
+  })
+
   it('packages the installed Electron distribution', () => {
     expect(desktopPackage.build.electronDist).toBe('node_modules/electron/dist')
     expect(workspaceConfiguration).toContain("'app-builder-lib@26.15.3>@electron/get': '3.1.0'")
@@ -116,7 +134,7 @@ describe('desktop packaging configuration', () => {
       allowToChangeInstallationDirectory: true,
       createDesktopShortcut: 'always',
       createStartMenuShortcut: true,
-      shortcutName: 'DSH Safe Desktop',
+      shortcutName: 'DeepSeek Harness',
       useZip: true,
       deleteAppDataOnUninstall: false,
     })

@@ -10,7 +10,7 @@ Harness Web profile 已经是完整的 Agent GUI，但命令行入口要求用�
 
 ## 决策
 
-`apps/desktop` 以非官方 `DSH Safe Desktop` Windows x64 应用发行。Electron 持有一个独立启动、已内置的 Harness Host，并在沙箱化应用窗口中显示现有 Web GUI。窗口会立即显示无脚本的本地启动界面，只有 Host 输出通过验证的 `http://127.0.0.1:<port>` 就绪来源后才切换到 Agent GUI。
+`apps/desktop` 作为非官方社区 Windows x64 发行版交付，可见产品名称保持为 `DeepSeek Harness`。Electron 持有一个独立启动、已内置的 Harness Host，并在沙箱化应用窗口中显示现有 Web GUI。窗口会立即显示无脚本的本地启动界面，只有 Host 输出通过验证的 `http://127.0.0.1:<port>` 就绪来源后才切换到 Agent GUI。
 
 渲染器启用上下文隔离与沙箱，禁用 Node integration，拒绝权限、WebView 和非精确来源导航。只有不含凭据的 HTTPS 链接会经系统浏览器离开应用。Host 环境排除名称表示凭据的变量与运行时注入变量，诊断会脱敏常见凭据形式，Windows 退出通过 `taskkill /T /F` 终止完整 Host 进程树。
 
@@ -30,7 +30,7 @@ Electron Builder 生成按用户安装的 NSIS x64 安装包，内置运行时�
 
 ## 验证
 
-桌面测试覆盖就绪解析、进程监督、进程树退出、环境过滤、诊断脱敏与轮换、导航决策、恢复预算、启动 HTML、窗口生命周期、打包配置、暂存运行时存在性和发行预检查。Windows 构建还会在生成 NSIS 产物前验证暂存 CLI 和 Web 前端。
+桌面测试覆盖就绪解析、进程监督、进程树退出、环境过滤、诊断脱敏与轮换、导航决策、恢复预算、启动 HTML、窗口生命周期、打包配置、暂存运行时存在性和发行预检查。Windows 构建还会在暂存和 AfterPack 阶段逐字节比较每个运行所需的 Web 生产文件，确认完整后才生成 NSIS 产物；只排除调试源码映射。
 
 ## 后果
 

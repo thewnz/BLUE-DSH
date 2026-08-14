@@ -19,12 +19,15 @@ describe('packaged desktop runtime verification', () => {
       const resources = join(appOutDir, 'DeepSeek Harness.app', 'Contents', 'Resources', 'host', 'node_modules')
       const cli = join(resources, '@deepseek-ai', 'dsh', 'lib', 'bin.js')
       const web = join(resources, '@deepseek-ai', 'dsh-web-frontend', 'dist', 'index.html')
+      const sourceWeb = join(appOutDir, 'source-web')
       await mkdir(join(cli, '..'), { recursive: true })
       await mkdir(join(web, '..'), { recursive: true })
+      await mkdir(sourceWeb, { recursive: true })
       await writeFile(cli, '')
       await writeFile(web, '')
+      await writeFile(join(sourceWeb, 'index.html'), '')
 
-      await expect(afterPack(context(appOutDir))).resolves.toBeUndefined()
+      await expect(afterPack(context(appOutDir), sourceWeb)).resolves.toBeUndefined()
     } finally {
       await rm(appOutDir, { recursive: true, force: true })
     }

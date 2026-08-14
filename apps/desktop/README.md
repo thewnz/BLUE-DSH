@@ -42,7 +42,7 @@ Windows x64 builds produce a per-user NSIS installer. The installer does not req
 pnpm run dist:win:desktop
 ```
 
-The artifact is written under `apps/desktop/dist/` as `DSH-Safe-Desktop-<version>-x64.exe`. Uninstall keeps the user's Harness configuration and credentials so an upgrade or reinstall does not silently destroy local state. Delete that state separately only when the user explicitly requests it.
+The artifact is written under `apps/desktop/dist/` as `DeepSeek-Harness-<version>-x64.exe`. The visible application, shortcut, tray, and installer name remain `DeepSeek Harness`; release metadata identifies it as an unofficial community desktop distribution. Uninstall keeps the user's Harness configuration and credentials so an upgrade or reinstall does not silently destroy local state. Delete that state separately only when the user explicitly requests it.
 
 The community build is not an official DeepSeek product. An unsigned local build can trigger Microsoft Defender SmartScreen; public releases need an Authenticode certificate and must publish checksums. Signing is a distribution identity control, not a reason to disable SmartScreen or lower Windows security settings.
 

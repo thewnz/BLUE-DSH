@@ -1,11 +1,11 @@
 {
   "name": "@deepseek-ai/dsh-desktop",
-  "description": "Unofficial security-focused Windows desktop distribution for DeepSeek Harness",
+  "description": "Unofficial community security-focused Windows desktop distribution for DeepSeek Harness",
   "version": "0.1.0-safe.1",
   "private": true,
   "type": "module",
   "main": "lib/main.js",
-  "author": "DSH Safe Desktop contributors",
+  "author": "DeepSeek Harness desktop contributors",
   "scripts": {
     "build": "tsc -p tsconfig.json && tsdown",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tests/tsconfig.json",
@@ -25,10 +25,10 @@
     "vitest": "^4.1.8"
   },
   "build": {
-    "appId": "community.dsh.safe.desktop",
-    "productName": "DSH Safe Desktop",
-    "artifactName": "DSH-Safe-Desktop-${version}-${arch}.${ext}",
-    "copyright": "Copyright © 2026 DSH Safe Desktop contributors and upstream authors",
+    "appId": "community.deepseek.harness.desktop",
+    "productName": "DeepSeek Harness",
+    "artifactName": "DeepSeek-Harness-${version}-${arch}.${ext}",
+    "copyright": "Copyright © 2026 DeepSeek Harness desktop contributors and upstream authors",
     "electronDist": "node_modules/electron/dist",
     "afterPack": "./scripts/verify-packaged-runtime.ts",
     "asar": true,
@@ -79,8 +79,8 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": "always",
       "createStartMenuShortcut": true,
-      "shortcutName": "DSH Safe Desktop",
-      "uninstallDisplayName": "DSH Safe Desktop",
+      "shortcutName": "DeepSeek Harness",
+      "uninstallDisplayName": "DeepSeek Harness",
       "runAfterFinish": true,
       "useZip": true,
       "deleteAppDataOnUninstall": false
