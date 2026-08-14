@@ -20,7 +20,7 @@
     "@types/node": "^22.20.0",
     "electron": "43.4.0",
     "electron-builder": "26.15.3",
-    "tsdown": "^0.22.2",
+    "tsdown": "^0.22.8",
     "typescript": "^6.0.3",
     "vitest": "^4.1.8"
   },
